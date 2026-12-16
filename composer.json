@@ -1,0 +1,92 @@
+{
+  "name": "linkxtr/filament-biopage",
+  "description": "Filament v5 plugin for branded Link-in-Bio pages, QR codes, retargeting pixels & funnel analytics",
+  "license": "MIT",
+  "type": "library",
+  "keywords": [
+    "linkxtr",
+    "laravel",
+    "filament",
+    "filament-plugin",
+    "biopage",
+    "link-in-bio",
+    "qrcode",
+    "retargeting",
+    "analytics"
+  ],
+  "authors": [
+    {
+      "name": "Khaled Sadek",
+      "email": "khaledsadek286@gmail.com",
+      "homepage": "https://github.com/khaled-sadek"
+    }
+  ],
+  "homepage": "https://github.com/Linkxtr/filament-biopage",
+  "require": {
+    "php": "^8.4",
+    "filament/filament": "^5.0",
+    "linkxtr/filament-links": "^1.0",
+    "linkxtr/filament-qrcode": "^1.0",
+    "linkxtr/laravel-biopage": "^1.0"
+  },
+  "require-dev": {
+    "ergebnis/composer-normalize": "^2.54",
+    "larastan/larastan": "^3.0",
+    "laravel/pint": "^1.0",
+    "orchestra/testbench": "^11.0",
+    "pestphp/pest": "^5.0",
+    "pestphp/pest-plugin-laravel": "^5.0",
+    "pestphp/pest-plugin-livewire": "^5.0",
+    "pestphp/pest-plugin-type-coverage": "^5.0",
+    "phpstan/phpstan": "^2.0",
+    "rector/rector": "^2.0",
+    "shipfastlabs/pun": "^0.4.11"
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "autoload": {
+    "psr-4": {
+      "Linkxtr\\FilamentBiopage\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Linkxtr\\FilamentBiopage\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "ergebnis/composer-normalize": true,
+      "pestphp/pest-plugin": true,
+      "phpstan/extension-installer": true
+    },
+    "sort-packages": true
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Linkxtr\\FilamentBiopage\\FilamentBiopageServiceProvider"
+      ]
+    }
+  },
+  "scripts": {
+    "lint": "pint --parallel",
+    "mutate": [
+      "Composer\\Config::disableProcessTimeout",
+      "pest --parallel --mutate --covered-only --min=100"
+    ],
+    "refactor": "rector",
+    "test": [
+      "@test:refactor",
+      "@test:lint",
+      "@test:types",
+      "@test:type-coverage",
+      "@test:unit"
+    ],
+    "test:lint": "pint --parallel --test",
+    "test:refactor": "rector --dry-run",
+    "test:type-coverage": "pest --type-coverage --compact --min=100 --memory-limit=512M",
+    "test:types": "phpstan analyse --ansi --memory-limit=512M",
+    "test:unit": "pest --parallel --colors=always --coverage --min=100 --coverage-clover build/logs/clover.xml"
+  }
+}

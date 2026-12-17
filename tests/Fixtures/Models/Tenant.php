@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 final class Tenant extends Model implements HasName
 {
     /** @var list<string> */
-    protected $fillable = ['name', 'slug'];
+    protected $fillable = ['uuid', 'name', 'slug'];
 
     public function getFilamentName(): string
     {

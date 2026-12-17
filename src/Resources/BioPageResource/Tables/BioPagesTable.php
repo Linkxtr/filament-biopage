@@ -14,14 +14,17 @@ use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Linkxtr\Biopage\Enums\BioPageStatus;
 use Linkxtr\Biopage\Facades\BioPages;
 use Linkxtr\Biopage\Models\BioPage;
 use Linkxtr\FilamentBiopage\Actions\BuildBioPageQrCodeAction;
 use Linkxtr\FilamentBiopage\Actions\OpenBioPageAction;
 use Linkxtr\FilamentBiopage\Qr\BioPageQrUrlBuilder;
+use Linkxtr\FilamentBiopage\Tenancy\PanelTenantResolver;
 use Linkxtr\FilamentBiopage\Translation\BiopageLabels;
 use Linkxtr\FilamentQrCode\Tables\Columns\QrCodeColumn;
+use Linkxtr\Links\Models\LinkCampaign;
 
 final class BioPagesTable
 {
@@ -33,7 +36,14 @@ final class BioPagesTable
                 SelectFilter::make('status')
                     ->options(self::statusFilterOptions()),
                 SelectFilter::make('campaign')
-                    ->relationship('campaign', 'name'),
+                    ->relationship(
+                        'campaign',
+                        'name',
+                        modifyQueryUsing: static fn (Builder $query): Builder => LinkCampaign::applyTenantFilter(
+                            $query,
+                            PanelTenantResolver::resolveTenantId(),
+                        ),
+                    ),
             ])
             ->recordActions(self::recordActions())
             ->toolbarActions([

@@ -22,10 +22,14 @@ final class User extends Authenticatable implements FilamentUser, HasTenants
     }
 
     /**
-     * @return Collection<int, Tenant>
+     * @return Collection<int, FakeTenant|Tenant>
      */
     public function getTenants(Panel $panel): Collection
     {
+        if ($panel->getId() === 'tenanted') {
+            return FakeTenant::query()->get();
+        }
+
         return Tenant::query()->get();
     }
 

@@ -12,9 +12,9 @@ use Linkxtr\FilamentBiopage\FilamentBiopagePlugin;
 
 final class PanelTenantResolver
 {
-    public static function isTenantAware(): bool
+    public static function isTenantAware(?Panel $panel = null): bool
     {
-        return FilamentBiopagePlugin::find()?->isTenantAware() ?? true;
+        return self::resolvePlugin($panel)?->isTenantAware() ?? true;
     }
 
     public static function resolveTenantId(): ?string
@@ -39,6 +39,13 @@ final class PanelTenantResolver
         return is_string($column) && $column !== '' ? $column : 'tenant_id';
     }
 
+    public static function configuredTenantKeyAttribute(): ?string
+    {
+        $attribute = FilamentBiopagePlugin::find()?->getTenantKeyAttribute();
+
+        return is_string($attribute) && $attribute !== '' ? $attribute : null;
+    }
+
     /**
      * @template TModel of Model
      *
@@ -61,7 +68,7 @@ final class PanelTenantResolver
      */
     public static function observeCreation(Panel $panel, string $modelClass): void
     {
-        if (! self::isTenantAware()) {
+        if (! self::isTenantAware($panel)) {
             return;
         }
 
@@ -91,7 +98,11 @@ final class PanelTenantResolver
             return null;
         }
 
-        $key = $tenant->getKey();
+        $attribute = self::configuredTenantKeyAttribute();
+        $key = $attribute !== null
+            ? $tenant->getAttribute($attribute)
+            : $tenant->getKey();
+
         if (! is_scalar($key)) {
             return null;
         }
@@ -99,5 +110,12 @@ final class PanelTenantResolver
         $stringKey = (string) $key;
 
         return $stringKey !== '' ? $stringKey : null;
+    }
+
+    private static function resolvePlugin(?Panel $panel = null): ?FilamentBiopagePlugin
+    {
+        return $panel instanceof Panel
+            ? FilamentBiopagePlugin::findForPanel($panel)
+            : FilamentBiopagePlugin::find();
     }
 }

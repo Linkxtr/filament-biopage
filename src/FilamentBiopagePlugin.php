@@ -27,6 +27,8 @@ final class FilamentBiopagePlugin implements Plugin
 
     private ?string $tenancyColumn = null;
 
+    private ?string $tenantKeyAttribute = null;
+
     public static function make(): static
     {
         return app(self::class);
@@ -42,7 +44,11 @@ final class FilamentBiopagePlugin implements Plugin
 
     public static function find(): ?static
     {
-        $panel = Filament::getCurrentOrDefaultPanel();
+        return self::findForPanel(Filament::getCurrentOrDefaultPanel());
+    }
+
+    public static function findForPanel(?Panel $panel): ?static
+    {
         $pluginId = app(self::class)->getId();
 
         if (! $panel instanceof Panel || ! $panel->hasPlugin($pluginId)) {
@@ -144,6 +150,18 @@ final class FilamentBiopagePlugin implements Plugin
         return $this->tenancyColumn;
     }
 
+    public function tenantKeyAttribute(?string $attribute = null): static
+    {
+        $this->tenantKeyAttribute = $attribute;
+
+        return $this;
+    }
+
+    public function getTenantKeyAttribute(): ?string
+    {
+        return $this->tenantKeyAttribute;
+    }
+
     public function register(Panel $panel): void
     {
         if ($this->hasBioPages()) {
@@ -162,5 +180,16 @@ final class FilamentBiopagePlugin implements Plugin
         }
     }
 
-    public function boot(Panel $panel): void {}
+    public function boot(Panel $panel): void
+    {
+        if (! $this->hasBioPages() || ! $this->isTenantAware()) {
+            return;
+        }
+
+        BioPageResource::observeTenancyModelCreation($panel);
+
+        if ($panel->hasTenancy()) {
+            BioPageResource::registerTenancyModelGlobalScope($panel);
+        }
+    }
 }

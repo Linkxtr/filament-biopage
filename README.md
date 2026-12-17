@@ -115,6 +115,7 @@ final class AdminPanelProvider extends PanelProvider
 | `->navigationSort(?int $sort = null)` | `null` | Override navigation sort (falls back to `config('filament-biopage.navigation.sort')`) |
 | `->tenantAware(bool $condition = true)` | `true` | Scope resources & widgets to `Filament::getTenant()` |
 | `->tenancyColumn(?string $column = null)` | `null` | Override tenant column (falls back to `config('laravel-biopage.tenancy.column')` / `'tenant_id'`) |
+| `->tenantKeyAttribute(?string $attribute = null)` | `null` | Override tenant model attribute used as tenant ID (e.g. `'uuid'`; defaults to `$tenant->getKey()`) |
 
 ---
 

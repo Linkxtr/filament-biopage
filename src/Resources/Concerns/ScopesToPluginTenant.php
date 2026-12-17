@@ -47,4 +47,13 @@ trait ScopesToPluginTenant
     {
         PanelTenantResolver::observeCreation($panel, static::getModel());
     }
+
+    public static function registerTenancyModelGlobalScope(Panel $panel): void
+    {
+        if (! PanelTenantResolver::isTenantAware($panel)) {
+            return;
+        }
+
+        parent::registerTenancyModelGlobalScope($panel);
+    }
 }

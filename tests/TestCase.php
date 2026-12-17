@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Schema;
 use Linkxtr\Biopage\BioPageServiceProvider;
 use Linkxtr\FilamentBiopage\FilamentBiopageServiceProvider;
 use Linkxtr\FilamentBiopage\Tests\Fixtures\AdminPanelProvider;
+use Linkxtr\FilamentBiopage\Tests\Fixtures\TenantedPanelProvider;
 use Linkxtr\FilamentLinks\FilamentLinksServiceProvider;
 use Linkxtr\FilamentQrCode\FilamentQrCodeServiceProvider;
 use Linkxtr\Links\LinksServiceProvider;
@@ -64,6 +65,7 @@ class TestCase extends Orchestra
             FilamentLinksServiceProvider::class,
             FilamentBiopageServiceProvider::class,
             AdminPanelProvider::class,
+            TenantedPanelProvider::class,
         ];
     }
 
@@ -90,6 +92,7 @@ class TestCase extends Orchestra
 
         Schema::create('tenants', function (Blueprint $table): void {
             $table->id();
+            $table->string('uuid', 64)->nullable()->unique();
             $table->string('name');
             $table->string('slug')->unique();
             $table->timestamps();

@@ -28,7 +28,8 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
         ->and($plugin->getNavigationIcon())->toBeNull()
         ->and($plugin->getNavigationSort())->toBeNull()
         ->and($plugin->isTenantAware())->toBeTrue()
-        ->and($plugin->getTenancyColumn())->toBeNull();
+        ->and($plugin->getTenancyColumn())->toBeNull()
+        ->and($plugin->getTenantKeyAttribute())->toBeNull();
 
     expect(FilamentBiopagePlugin::get())->toBeInstanceOf(FilamentBiopagePlugin::class)
         ->and(FilamentBiopagePlugin::find())->toBeInstanceOf(FilamentBiopagePlugin::class);
@@ -40,7 +41,8 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
         ->navigationIcon('heroicon-o-sparkles')
         ->navigationSort(55)
         ->tenantAware(false)
-        ->tenancyColumn('workspace_id');
+        ->tenancyColumn('workspace_id')
+        ->tenantKeyAttribute('uuid');
 
     expect($fluent)->toBe($plugin)
         ->and($plugin->hasBioPages())->toBeFalse()
@@ -49,7 +51,8 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
         ->and($plugin->getNavigationIcon())->toBe('heroicon-o-sparkles')
         ->and($plugin->getNavigationSort())->toBe(55)
         ->and($plugin->isTenantAware())->toBeFalse()
-        ->and($plugin->getTenancyColumn())->toBe('workspace_id');
+        ->and($plugin->getTenancyColumn())->toBe('workspace_id')
+        ->and($plugin->getTenantKeyAttribute())->toBe('uuid');
 
     $plugin
         ->bioPages()
@@ -58,7 +61,8 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
         ->navigationIcon()
         ->navigationSort()
         ->tenantAware()
-        ->tenancyColumn();
+        ->tenancyColumn()
+        ->tenantKeyAttribute();
 
     expect($plugin->hasBioPages())->toBeTrue()
         ->and($plugin->hasAnalytics())->toBeTrue()
@@ -66,7 +70,8 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
         ->and($plugin->getNavigationIcon())->toBeNull()
         ->and($plugin->getNavigationSort())->toBeNull()
         ->and($plugin->isTenantAware())->toBeTrue()
-        ->and($plugin->getTenancyColumn())->toBeNull();
+        ->and($plugin->getTenancyColumn())->toBeNull()
+        ->and($plugin->getTenantKeyAttribute())->toBeNull();
 });
 
 it('registers enabled resources and analytics widgets on panel', function (): void {

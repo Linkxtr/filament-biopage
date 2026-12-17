@@ -190,3 +190,53 @@ it('does not observe model creation when tenantAware is false', function (): voi
 
     expect($page->tenant_id)->toBeNull();
 });
+
+it('resolves custom tenantKeyAttribute such as uuid and validates extracted scalar non-empty values', function (): void {
+    expect(PanelTenantResolver::configuredTenantKeyAttribute())->toBeNull();
+
+    $user = User::query()->create(['name' => 'UUID Owner', 'email' => 'uuid-owner@example.com']);
+    $this->actingAs($user);
+
+    $workspace = Tenant::query()->create([
+        'uuid' => 'ws-01950000-0000-7000-8000-000000000001',
+        'name' => 'Workspace One',
+        'slug' => 'workspace-one',
+    ]);
+
+    $panel = Panel::make()
+        ->id('uuid-tenant')
+        ->path('uuid-tenant')
+        ->tenant(Tenant::class)
+        ->plugin(
+            FilamentBiopagePlugin::make()
+                ->tenantAware()
+                ->tenantKeyAttribute('uuid'),
+        );
+
+    Filament::registerPanel($panel);
+    Filament::setCurrentPanel($panel);
+    Filament::setTenant($workspace);
+
+    expect(PanelTenantResolver::configuredTenantKeyAttribute())->toBe('uuid')
+        ->and(PanelTenantResolver::extractTenantKey($workspace))->toBe('ws-01950000-0000-7000-8000-000000000001')
+        ->and(PanelTenantResolver::resolveTenantId())->toBe('ws-01950000-0000-7000-8000-000000000001');
+
+    $nullUuidWorkspace = new Tenant(['name' => 'No UUID', 'slug' => 'no-uuid']);
+    $emptyUuidWorkspace = new Tenant(['uuid' => '', 'name' => 'Empty UUID', 'slug' => 'empty-uuid']);
+    $nonScalarUuidWorkspace = new class extends Model
+    {
+        /** @return array<int, string> */
+        public function getAttribute($key): mixed
+        {
+            return $key === 'uuid' ? ['invalid'] : parent::getAttribute($key);
+        }
+    };
+
+    expect(PanelTenantResolver::extractTenantKey($nullUuidWorkspace))->toBeNull()
+        ->and(PanelTenantResolver::extractTenantKey($emptyUuidWorkspace))->toBeNull()
+        ->and(PanelTenantResolver::extractTenantKey($nonScalarUuidWorkspace))->toBeNull();
+
+    $panel->getPlugin('filament-biopage')->tenantKeyAttribute('');
+    expect(PanelTenantResolver::configuredTenantKeyAttribute())->toBeNull()
+        ->and(PanelTenantResolver::extractTenantKey($workspace))->toBe((string) $workspace->getKey());
+});

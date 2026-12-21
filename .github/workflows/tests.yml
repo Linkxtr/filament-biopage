@@ -2,10 +2,10 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [1.x]
     tags: ['v*']
   pull_request:
-    branches: [main]
+    branches: [1.x]
 
 permissions:
   contents: read

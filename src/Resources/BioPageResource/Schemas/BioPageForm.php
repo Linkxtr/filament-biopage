@@ -19,6 +19,7 @@ use Linkxtr\Biopage\Facades\BioPages;
 use Linkxtr\Biopage\Models\BioPage;
 use Linkxtr\Biopage\Services\HandleValidator;
 use Linkxtr\Biopage\Services\ThemeValidator;
+use Linkxtr\FilamentBiopage\FilamentBiopagePlugin;
 use Linkxtr\FilamentBiopage\Tenancy\PanelTenantResolver;
 use Linkxtr\FilamentBiopage\Translation\BiopageLabels;
 use Linkxtr\Links\Models\LinkCampaign;
@@ -73,7 +74,8 @@ final class BioPageForm
                     )
                     ->searchable()
                     ->preload()
-                    ->nullable(),
+                    ->nullable()
+                    ->visible(static fn (): bool => FilamentBiopagePlugin::find()?->isCampaignsEnabled() ?? true),
                 TextInput::make('avatar_url')
                     ->label(BiopageLabels::text('fields.avatar_url'))
                     ->maxLength(2048)
@@ -91,6 +93,7 @@ final class BioPageForm
                     ->multiple()
                     ->searchable()
                     ->preload()
+                    ->visible(static fn (): bool => FilamentBiopagePlugin::find()?->isPixelsEnabled() ?? true)
                     ->saveRelationshipsUsing(static function (BioPage $record, mixed $state): void {
                         $ids = [];
                         if (is_array($state)) {

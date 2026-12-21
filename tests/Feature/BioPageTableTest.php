@@ -10,6 +10,7 @@ use Linkxtr\Biopage\Enums\BioPageStatus;
 use Linkxtr\Biopage\Enums\BlockType;
 use Linkxtr\Biopage\Facades\BioPages;
 use Linkxtr\Biopage\Models\BioPage;
+use Linkxtr\FilamentBiopage\FilamentBiopagePlugin;
 use Linkxtr\FilamentBiopage\Resources\BioPageResource\Pages\ListBioPages;
 use Linkxtr\FilamentBiopage\Resources\BioPageResource\Tables\BioPagesTable;
 use Linkxtr\FilamentBiopage\Tests\Fixtures\Models\User;
@@ -156,4 +157,43 @@ it('toggles status and deletes bio pages from table row actions', function (): v
 
     expect(BioPage::query()->find($bulkA->id))->toBeNull()
         ->and(BioPage::query()->find($bulkB->id))->toBeNull();
+});
+
+it('respects lazy qrCode and campaigns toggles in BioPagesTable', function (): void {
+    $qrEnabled = false;
+    $campaignsEnabled = false;
+
+    $plugin = FilamentBiopagePlugin::get();
+    $plugin
+        ->qrCode(static function () use (&$qrEnabled): bool {
+            return $qrEnabled;
+        })
+        ->campaigns(static function () use (&$campaignsEnabled): bool {
+            return $campaignsEnabled;
+        });
+
+    try {
+        $page = BioPage::factory()->create(['handle' => 'toggle-tbl']);
+
+        $hiddenTable = livewire(ListBioPages::class)
+            ->assertSuccessful()
+            ->assertTableColumnHidden('qr')
+            ->assertTableColumnHidden('campaign.name')
+            ->assertActionHidden(TestAction::make('buildBioPageQrCode')->table($page));
+
+        expect($hiddenTable->instance()->getTable()->getFilter('campaign'))->toBeNull();
+
+        $qrEnabled = true;
+        $campaignsEnabled = true;
+
+        $visibleTable = livewire(ListBioPages::class)
+            ->assertSuccessful()
+            ->assertTableColumnVisible('qr')
+            ->assertTableColumnVisible('campaign.name')
+            ->assertActionVisible(TestAction::make('buildBioPageQrCode')->table($page));
+
+        expect($visibleTable->instance()->getTable()->getFilter('campaign'))->not->toBeNull();
+    } finally {
+        $plugin->qrCode()->campaigns();
+    }
 });

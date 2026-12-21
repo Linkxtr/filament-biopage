@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Linkxtr\FilamentBiopage;
 
 use BackedEnum;
+use Closure;
 use Filament\Contracts\Plugin;
 use Filament\Facades\Filament;
 use Filament\Panel;
@@ -18,6 +19,12 @@ final class FilamentBiopagePlugin implements Plugin
 {
     /** @var array<string, bool> */
     private array $features = [];
+
+    private bool|Closure $qrCode = true;
+
+    private bool|Closure $campaigns = true;
+
+    private bool|Closure $pixels = true;
 
     private ?string $navigationGroup = null;
 
@@ -88,6 +95,48 @@ final class FilamentBiopagePlugin implements Plugin
     public function hasAnalytics(): bool
     {
         return $this->features['analytics'] ?? true;
+    }
+
+    /** Enable or disable QR code columns and actions lazily at render time. */
+    public function qrCode(bool|Closure $condition = true): static
+    {
+        $this->qrCode = $condition;
+
+        return $this;
+    }
+
+    /** Evaluate whether QR code columns and actions are currently enabled. */
+    public function isQrCodeEnabled(): bool
+    {
+        return $this->evaluateToggle($this->qrCode);
+    }
+
+    /** Enable or disable campaign selectors and filters lazily at render time. */
+    public function campaigns(bool|Closure $condition = true): static
+    {
+        $this->campaigns = $condition;
+
+        return $this;
+    }
+
+    /** Evaluate whether campaign selectors and filters are currently enabled. */
+    public function isCampaignsEnabled(): bool
+    {
+        return $this->evaluateToggle($this->campaigns);
+    }
+
+    /** Enable or disable retargeting pixel selectors lazily at render time. */
+    public function pixels(bool|Closure $condition = true): static
+    {
+        $this->pixels = $condition;
+
+        return $this;
+    }
+
+    /** Evaluate whether retargeting pixel selectors are currently enabled. */
+    public function isPixelsEnabled(): bool
+    {
+        return $this->evaluateToggle($this->pixels);
     }
 
     public function navigationGroup(?string $group = null): static
@@ -191,5 +240,10 @@ final class FilamentBiopagePlugin implements Plugin
         if ($panel->hasTenancy()) {
             BioPageResource::registerTenancyModelGlobalScope($panel);
         }
+    }
+
+    private function evaluateToggle(bool|Closure $condition): bool
+    {
+        return $condition instanceof Closure ? (bool) $condition() : $condition;
     }
 }

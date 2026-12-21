@@ -1,6 +1,7 @@
 # Filament BioPage
 
 [![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/Linkxtr/filament-biopage/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/Linkxtr/filament-biopage/actions?query=workflow%3Atests+branch%3Amain)
+[![Plumb score](https://plumbphp.dev/badges/linkxtr/filament-biopage/composite.svg)](https://plumbphp.dev/packages/linkxtr/filament-biopage)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
 [![PHP Version](https://img.shields.io/badge/PHP-8.4%20%7C%208.5%20%7C%208.6-blue.svg?style=flat-square)](https://php.net)
 [![Laravel Version](https://img.shields.io/badge/Laravel-13-red.svg?style=flat-square)](https://laravel.com)

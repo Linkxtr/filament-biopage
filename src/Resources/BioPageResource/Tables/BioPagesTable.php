@@ -20,6 +20,7 @@ use Linkxtr\Biopage\Facades\BioPages;
 use Linkxtr\Biopage\Models\BioPage;
 use Linkxtr\FilamentBiopage\Actions\BuildBioPageQrCodeAction;
 use Linkxtr\FilamentBiopage\Actions\OpenBioPageAction;
+use Linkxtr\FilamentBiopage\FilamentBiopagePlugin;
 use Linkxtr\FilamentBiopage\Qr\BioPageQrUrlBuilder;
 use Linkxtr\FilamentBiopage\Tenancy\PanelTenantResolver;
 use Linkxtr\FilamentBiopage\Translation\BiopageLabels;
@@ -43,7 +44,8 @@ final class BioPagesTable
                             $query,
                             PanelTenantResolver::resolveTenantId(),
                         ),
-                    ),
+                    )
+                    ->visible(static fn (): bool => FilamentBiopagePlugin::find()?->isCampaignsEnabled() ?? true),
             ])
             ->recordActions(self::recordActions())
             ->toolbarActions([
@@ -70,7 +72,8 @@ final class BioPagesTable
                 ->downloadFilename(static fn (BioPage $record): string => pathinfo(
                     BioPageQrUrlBuilder::buildFilename($record->handle, 'svg'),
                     PATHINFO_FILENAME,
-                )),
+                ))
+                ->visible(static fn (): bool => FilamentBiopagePlugin::find()?->isQrCodeEnabled() ?? true),
             TextColumn::make('handle')
                 ->label(BiopageLabels::text('table.handle'))
                 ->state(static fn (BioPage $record): string => BioPages::publicUrl($record))
@@ -86,7 +89,8 @@ final class BioPagesTable
                 ->label(BiopageLabels::text('table.campaign'))
                 ->badge()
                 ->placeholder(BiopageLabels::text('table.campaign_placeholder'))
-                ->sortable(),
+                ->sortable()
+                ->visible(static fn (): bool => FilamentBiopagePlugin::find()?->isCampaignsEnabled() ?? true),
             TextColumn::make('status')
                 ->label(BiopageLabels::text('table.status'))
                 ->badge()
@@ -115,7 +119,8 @@ final class BioPagesTable
     private static function recordActions(): array
     {
         return [
-            BuildBioPageQrCodeAction::make(),
+            BuildBioPageQrCodeAction::make()
+                ->visible(static fn (): bool => FilamentBiopagePlugin::find()?->isQrCodeEnabled() ?? true),
             OpenBioPageAction::make(),
             Action::make('toggleStatus')
                 ->label(static fn (BioPage $record): string => $record->status === BioPageStatus::Published

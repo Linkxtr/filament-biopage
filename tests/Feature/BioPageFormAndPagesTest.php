@@ -15,6 +15,7 @@ use Linkxtr\Biopage\Enums\ThemeMode;
 use Linkxtr\Biopage\Facades\BioPages;
 use Linkxtr\Biopage\Models\BioBlock;
 use Linkxtr\Biopage\Models\BioPage;
+use Linkxtr\FilamentBiopage\FilamentBiopagePlugin;
 use Linkxtr\FilamentBiopage\Resources\BioPageResource\Pages\CreateBioPage;
 use Linkxtr\FilamentBiopage\Resources\BioPageResource\Pages\EditBioPage;
 use Linkxtr\FilamentBiopage\Resources\BioPageResource\Schemas\BioPageForm;
@@ -272,4 +273,56 @@ it('edits bio page, hydrates blocks, syncs pixels and blocks, and exposes header
         ->and($block->label)->toBe('New Link')
         ->and($block->link?->destination_url)->toBe('https://example.com/new')
         ->and($block->link?->pixels()->pluck('link_pixels.id')->all())->toBe([$pixelB->id]);
+});
+
+it('respects lazy qrCode, campaigns, and pixels toggles in BioPageForm and EditBioPage', function (): void {
+    $qrEnabled = false;
+    $campaignsEnabled = false;
+    $pixelsEnabled = false;
+
+    $plugin = FilamentBiopagePlugin::get();
+    $plugin
+        ->qrCode(static function () use (&$qrEnabled): bool {
+            return $qrEnabled;
+        })
+        ->campaigns(static function () use (&$campaignsEnabled): bool {
+            return $campaignsEnabled;
+        })
+        ->pixels(static function () use (&$pixelsEnabled): bool {
+            return $pixelsEnabled;
+        });
+
+    try {
+        $pixel = LinkPixel::factory()->create(['name' => 'Keep Me']);
+        $page = BioPages::create([
+            'handle' => 'toggled-page',
+            'display_name' => 'Toggled Page',
+        ], [$pixel->id]);
+
+        livewire(CreateBioPage::class)
+            ->assertFormFieldHidden('campaign_id')
+            ->assertFormFieldHidden('pixels');
+
+        livewire(EditBioPage::class, ['record' => $page->getRouteKey()])
+            ->assertFormFieldHidden('campaign_id')
+            ->assertFormFieldHidden('pixels')
+            ->assertActionHidden('buildBioPageQrCode')
+            ->fillForm(['display_name' => 'Renamed Without Wiping Pixels'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($page->refresh()->display_name)->toBe('Renamed Without Wiping Pixels')
+            ->and($page->pixels()->pluck('link_pixels.id')->all())->toBe([$pixel->id]);
+
+        $qrEnabled = true;
+        $campaignsEnabled = true;
+        $pixelsEnabled = true;
+
+        livewire(EditBioPage::class, ['record' => $page->getRouteKey()])
+            ->assertFormFieldVisible('campaign_id')
+            ->assertFormFieldVisible('pixels')
+            ->assertActionVisible('buildBioPageQrCode');
+    } finally {
+        $plugin->qrCode()->campaigns()->pixels();
+    }
 });

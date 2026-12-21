@@ -1,7 +1,26 @@
-/tests/ export-ignore
+* text=auto eol=lf
+
+/.agents/ export-ignore
+/.codex/ export-ignore
+/.editorconfig export-ignore
+/.gitattributes export-ignore
 /.github/ export-ignore
-/phpunit.xml.dist export-ignore
-/phpstan.neon export-ignore
-/pint.json export-ignore
-/rector.php export-ignore
-/pun.toml export-ignore
+/.gitignore export-ignore
+/.paperclip-repositories/ export-ignore
+/.pest/ export-ignore
+/.phpunit.cache/ export-ignore
+/ARCHITECTURE.md export-ignore
+/CHANGELOG.md export-ignore
+/CLAUDE.md export-ignore
+/SECURITY.md export-ignore
+/art/ export-ignore
+/build/ export-ignore
+/composer.lock export-ignore
+/docs/ export-ignore
+/infection* export-ignore
+/phpstan* export-ignore
+/phpunit* export-ignore
+/pint* export-ignore
+/pun* export-ignore
+/rector* export-ignore
+/tests/ export-ignore

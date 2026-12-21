@@ -24,6 +24,9 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
         ->and($plugin->getId())->toBe('filament-biopage')
         ->and($plugin->hasBioPages())->toBeTrue()
         ->and($plugin->hasAnalytics())->toBeTrue()
+        ->and($plugin->isQrCodeEnabled())->toBeTrue()
+        ->and($plugin->isCampaignsEnabled())->toBeTrue()
+        ->and($plugin->isPixelsEnabled())->toBeTrue()
         ->and($plugin->getNavigationGroup())->toBeNull()
         ->and($plugin->getNavigationIcon())->toBeNull()
         ->and($plugin->getNavigationSort())->toBeNull()
@@ -37,6 +40,9 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
     $fluent = $plugin
         ->bioPages(false)
         ->analytics(false)
+        ->qrCode(false)
+        ->campaigns(false)
+        ->pixels(false)
         ->navigationGroup('Marketing')
         ->navigationIcon('heroicon-o-sparkles')
         ->navigationSort(55)
@@ -47,6 +53,9 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
     expect($fluent)->toBe($plugin)
         ->and($plugin->hasBioPages())->toBeFalse()
         ->and($plugin->hasAnalytics())->toBeFalse()
+        ->and($plugin->isQrCodeEnabled())->toBeFalse()
+        ->and($plugin->isCampaignsEnabled())->toBeFalse()
+        ->and($plugin->isPixelsEnabled())->toBeFalse()
         ->and($plugin->getNavigationGroup())->toBe('Marketing')
         ->and($plugin->getNavigationIcon())->toBe('heroicon-o-sparkles')
         ->and($plugin->getNavigationSort())->toBe(55)
@@ -57,6 +66,9 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
     $plugin
         ->bioPages()
         ->analytics()
+        ->qrCode()
+        ->campaigns()
+        ->pixels()
         ->navigationGroup()
         ->navigationIcon()
         ->navigationSort()
@@ -66,6 +78,9 @@ it('implements filament plugin contract with fluent toggles and defaults', funct
 
     expect($plugin->hasBioPages())->toBeTrue()
         ->and($plugin->hasAnalytics())->toBeTrue()
+        ->and($plugin->isQrCodeEnabled())->toBeTrue()
+        ->and($plugin->isCampaignsEnabled())->toBeTrue()
+        ->and($plugin->isPixelsEnabled())->toBeTrue()
         ->and($plugin->getNavigationGroup())->toBeNull()
         ->and($plugin->getNavigationIcon())->toBeNull()
         ->and($plugin->getNavigationSort())->toBeNull()
@@ -103,6 +118,52 @@ it('registers enabled resources and analytics widgets on panel', function (): vo
 
     expect($minimalPanel->getResources())->toBe([])
         ->and($minimalPanel->getWidgets())->toBe([]);
+});
+
+it('evaluates qrCode, campaigns, and pixels closures lazily after register and boot', function (): void {
+    $calls = 0;
+    $qrEnabled = false;
+    $campaignsEnabled = false;
+    $pixelsEnabled = false;
+
+    $plugin = FilamentBiopagePlugin::make()
+        ->qrCode(static function () use (&$calls, &$qrEnabled): bool {
+            ++$calls;
+
+            return $qrEnabled;
+        })
+        ->campaigns(static function () use (&$calls, &$campaignsEnabled): bool {
+            ++$calls;
+
+            return $campaignsEnabled;
+        })
+        ->pixels(static function () use (&$calls, &$pixelsEnabled): bool {
+            ++$calls;
+
+            return $pixelsEnabled;
+        });
+
+    $panel = Panel::make()
+        ->id('lazy-biopage-panel')
+        ->path('lazy-biopage-panel')
+        ->plugin($plugin);
+
+    $plugin->boot($panel);
+
+    expect($calls)->toBe(0)
+        ->and($plugin->isQrCodeEnabled())->toBeFalse()
+        ->and($plugin->isCampaignsEnabled())->toBeFalse()
+        ->and($plugin->isPixelsEnabled())->toBeFalse()
+        ->and($calls)->toBe(3);
+
+    $qrEnabled = true;
+    $campaignsEnabled = true;
+    $pixelsEnabled = true;
+
+    expect($plugin->isQrCodeEnabled())->toBeTrue()
+        ->and($plugin->isCampaignsEnabled())->toBeTrue()
+        ->and($plugin->isPixelsEnabled())->toBeTrue()
+        ->and($calls)->toBe(6);
 });
 
 it('returns null from find() when plugin is not registered or panel is null', function (): void {
